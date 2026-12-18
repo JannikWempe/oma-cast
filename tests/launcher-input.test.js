@@ -186,6 +186,20 @@ test("aliases keep native editing while rejecting spaces", () => {
   assert.equal(h.press("Space", 0, " "), true)
 })
 
+test("native edits strip spaces from an alias and keep the cursor", () => {
+  for (const [kind, text, cursor, query, after] of [
+    ["alias", "my browser", 10, "mybrowser", 9],
+    ["alias", "ff x", 2, "ffx", 2],
+    ["root", "12 + 34", 7, "12 + 34", 7]
+  ]) {
+    const queryText = { cursorPosition: cursor }
+    const window = { view: { kind }, query: "", setQuery(next) { this.query = next } }
+    vm.runInNewContext(body("function editQuery(text)"), { window, queryText, text })
+    assert.equal(window.query, query, kind + " " + text)
+    assert.equal(queryText.cursorPosition, after, kind + " " + text)
+  }
+})
+
 test("hiding resets input composition and cancels pending search results", () => {
   const events = []
   const window = {

@@ -687,6 +687,18 @@ PanelWindow {
   }
 
 
+  // A native edit of the query field: typed, deleted, or committed by an
+  // input method (fcitx5, dictation), which bypasses handleKey's Space
+  // guard. An alias has no spaces, so "my browser" becomes "mybrowser" and
+  // the cursor stays after the same characters.
+  function editQuery(text) {
+    if (window.view.kind !== "alias" || !/\s/.test(text)) { window.setQuery(text); return }
+    var cursor = queryText.cursorPosition
+    var before = text.slice(0, cursor).replace(/\s/g, "")
+    window.setQuery(before + text.slice(cursor).replace(/\s/g, ""))
+    queryText.cursorPosition = before.length
+  }
+
   function setQuery(next) {
     if (window.query === next) return
     window.query = next
@@ -1005,7 +1017,7 @@ PanelWindow {
         font.family: window.look.fontFamily
         font.pixelSize: Math.round(Style.font.heading * 1.15 * window.zoom)
         focus: true
-        onTextEdited: window.setQuery(text)
+        onTextEdited: window.editQuery(text)
         Keys.priority: Keys.BeforeItem
         Keys.onPressed: function(event) { event.accepted = window.handleKey(event) }
       }
